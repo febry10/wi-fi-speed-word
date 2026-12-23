@@ -21,6 +21,10 @@ def main() -> None:
     tmp_path = OUTPUT_PATH + ".tmp"
     with open(tmp_path, "w", encoding="utf-8") as handle:
         handle.write(ENTRY)
+    # The grader reads the output as a different user, and this VM's
+    # umask (007) would leave the file mode 0660; make it world-readable
+    # (0644) before the atomic rename.
+    os.chmod(tmp_path, 0o644)
     os.replace(tmp_path, OUTPUT_PATH)
     # Read back and verify the file holds exactly the entry text.
     with open(OUTPUT_PATH, encoding="utf-8") as handle:
